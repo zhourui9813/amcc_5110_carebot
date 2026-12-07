@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CareBot is an interactive human-robot care experience exploring everyday gestures of health, patience, and empathy.">
+  <title>CareBot · An Interactive Human-Robot Care Experience</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/p5@1.11.11/lib/p5.min.js"></script>
+  <script defer src="sketch.js"></script>
+  <script defer src="cat.js"></script>
+  <script defer src="room.js"></script>
+  <script defer src="maps.js"></script>
+  <script defer src="robot.js"></script>
+  <script defer src="task.js"></script>
+  <!-- S1 data -->
+  <script defer src="s1-model-1.js"></script>
+  <script defer src="s1-model-2.js"></script>
+  <script defer src="s1-model-3.js"></script>
+  <script defer src="s1-model-4.js"></script>
+  <!-- End S1 data -->
+  <script defer src="s1-poses.js"></script>
+  <script defer src="s1.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <span class="identity"><span class="mark" aria-hidden="true">✦</span> CareBot<span class="edition">/ v2.0</span></span>
+    <span class="collection">AMCC 5110 <span></span> Health &amp; Care · Group 18</span>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <div class="intro-copy">
+        <p class="eyebrow">Interactive simulation &amp; p5.js artwork <span></span> Human–robot care</p>
+        <h1 id="title">Small acts of <em>care.</em></h1>
+        <p>Guide an Astribot S1 across an accessible smart home—by keyboard, point-and-click, or autonomous assistance—to bring water, medicine, nourishment, and comfort with patience.</p>
+      </div>
+      <div class="wellness-card" aria-label="Care wellness summary">
+        <div class="wellness-head">
+          <span class="eyebrow"><span></span> Care fulfilled</span>
+          <strong id="care-score">0 / 4</strong>
+        </div>
+        <div class="wellness-track" aria-hidden="true"><div id="care-fill" class="wellness-fill"></div></div>
+        <p id="zone-indicator" class="zone-note">Mode: Hybrid Manual + Auto · Ready at dock</p>
+      </div>
+    </section>
+
+    <nav id="map-tabs" class="map-switcher" aria-label="Select care environment map"></nav>
+
+    <div class="experience">
+      <section class="stage" aria-label="Interactive 3D smart care suite">
+        <div id="viewport"></div>
+        <div id="effects" aria-hidden="true"></div>
+
+        <div class="stage-top">
+          <span id="suite-tag" class="view-tag"><i></i> SMART CARE SUITE · DAYLIGHT</span>
+          <div class="hud-toolbar" role="toolbar" aria-label="Camera and environment controls">
+            <button type="button" class="hud-btn is-active" data-cam="overview" title="Overview camera (Key 1)">1 Overview</button>
+            <button type="button" class="hud-btn" data-cam="follow" title="Follow CareBot camera (Key 2)">2 Follow</button>
+            <button type="button" class="hud-btn" data-cam="lounge" title="Care lounge close-up (Key 3)">3 Lounge</button>
+            <button type="button" class="hud-btn" data-cam="pov" title="Robot sensor perspective (Key 4)">4 POV</button>
+            <button id="puppet-toggle" type="button" class="hud-btn" title="Direct 7-DOF Arm Puppet & High-Five Mode (Tab)">✋ Puppet [Tab]</button>
+            <button id="mop-toggle" type="button" class="hud-btn" title="Toggle rotary floor mop for water spills (Key Q)">🧹 Mop [Q]</button>
+            <button id="laser-toggle" type="button" class="hud-btn" title="Toggle green cat laser pointer (Right-click or Key X)">🐾 Laser [X]</button>
+            <button id="ambience" type="button" class="hud-btn" title="Cycle Daylight / Sunset / Night ambience (Key L)">☀ Light</button>
+            <button id="radar-toggle" type="button" class="hud-btn is-active" title="Toggle p5.js LiDAR radar (Key M)">◎ Radar</button>
+            <button id="camera" class="camera" type="button" disabled title="Reset camera to default overview (Key C)"><span aria-hidden="true">⌖</span> Camera reset</button>
+          </div>
+        </div>
+
+        <div class="stage-bottom">
+          <span id="model" class="model-tag">Loading scene…</span>
+          <span class="camera-help">
+            <kbd>WASD</kbd> Drive · <kbd>Shift</kbd> Rush (Careful: spills!) · <kbd>Q</kbd> Mop · <kbd>Tab</kbd> Puppet Arm / High-Five · <kbd>X</kbd>/R-Click Cat Laser · <kbd>F</kbd> Pet Cat
+          </span>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="Assistance controls">
+        <div class="panel-header">
+          <p class="eyebrow"><span></span> Care needs</p>
+          <span id="counter">00 / 06</span>
+        </div>
+
+        <div id="care-items" class="care-grid" role="group" aria-label="Select a care item"></div>
+
+        <div class="status" aria-live="polite" aria-atomic="true">
+          <h2 id="state">Preparing the suite</h2>
+          <p id="description">The 3D smart home, S1 robot, and p5.js care effects are loading.</p>
+        </div>
+
+        <progress id="progress" max="6" value="0" aria-label="Task progress"></progress>
+        <ol id="steps" aria-label="Task stages"></ol>
+
+        <div class="actions">
+          <button id="start" class="primary" type="button" disabled>
+            <span id="start-label">Start auto-assist</span><span aria-hidden="true">↗</span>
+          </button>
+          <div class="sub-actions">
+            <button id="interact-btn" class="secondary" type="button" disabled title="Pick up nearby item or offer to recipient (Key E)">Act [E]</button>
+            <button id="pet-btn" class="secondary" type="button" disabled title="Walk over & pet the therapy cat (Key F)">Pet [F]</button>
+            <button id="wave-btn" class="secondary" type="button" disabled title="Friendly check-in wave (Key G)">Wave [G]</button>
+            <button id="dock-btn" class="secondary" type="button" disabled title="Return robot to charging dock (Key K)">Dock [K]</button>
+          </div>
+          <button id="reset" class="secondary" type="button" disabled>Reset simulation [R]</button>
+        </div>
+      </aside>
+    </div>
+    <footer><span>AMCC 5110 <b>·</b> DIGITAL EXHIBITION</span><span>GROUP 18 · RUI ZHOU · ACTS OF CARE</span></footer>
+  </main>
+</body>
+</html>
